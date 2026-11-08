@@ -1,3 +1,19 @@
+## 2.26.0
+
+### Novedades
+- `Bridge.Vehicles.GiveKeys`, `RemoveKeys` y `HasKeys` en el servidor: llaves de vehiculo de `cuxial_garages` (item con la matricula). Aceptan matricula o entidad; sin `cuxial_garages` iniciado devuelven `false`.
+
+## 2.25.0
+
+### Novedades
+- `Bridge.Target.addGlobalVehicle`, `addGlobalPed` y `addGlobalObject` (con sus `remove`) en sleepless_interact, ox_target y qb-target, con soporte de `bones` donde el sistema lo permite.
+- `Bridge.Fuel.Get` y `Bridge.Fuel.Set` en el servidor: usan `cuxial_fuel` si esta iniciado y, si no, el state bag `fuel` del vehiculo.
+
+## 2.24.1
+
+### Cambios
+- Con el candado de animaciones activo (sentado, en una escena), sleepless_interact oculta toda la interacción del jugador, indicadores incluidos. Una opción que deba seguir disponible lleva `allowWhileLocked = true`.
+
 ## 2.24.0
 
 ### Novedades

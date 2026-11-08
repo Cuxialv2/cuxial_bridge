@@ -43,6 +43,8 @@ if context == 'server' then
     loadModule('server/phone.lua')
     loadModule('server/business.lua', true)
     loadModule('server/screens.lua', true)
+    loadModule('server/fuel.lua')
+    loadModule('server/keys.lua')
 else
     loadModule('client/target/' .. Bridge.target .. '.lua')
     loadModule('client/media.lua', true)

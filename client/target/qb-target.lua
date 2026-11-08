@@ -54,6 +54,36 @@ function Target.removeGlobalPlayer(names)
     qb:RemoveGlobalPlayer(names)
 end
 
+---@param options table[]
+function Target.addGlobalVehicle(options)
+    qb:AddGlobalVehicle({ options = toQb(options), distance = distOf(options) })
+end
+
+---@param names string|string[]
+function Target.removeGlobalVehicle(names)
+    qb:RemoveGlobalVehicle(names)
+end
+
+---@param options table[]
+function Target.addGlobalPed(options)
+    qb:AddGlobalPed({ options = toQb(options), distance = distOf(options) })
+end
+
+---@param names string|string[]
+function Target.removeGlobalPed(names)
+    qb:RemoveGlobalPed(names)
+end
+
+---@param options table[]
+function Target.addGlobalObject(options)
+    qb:AddGlobalObject({ options = toQb(options), distance = distOf(options) })
+end
+
+---@param names string|string[]
+function Target.removeGlobalObject(names)
+    qb:RemoveGlobalObject(names)
+end
+
 local boxSeq = 0
 
 ---@param params table

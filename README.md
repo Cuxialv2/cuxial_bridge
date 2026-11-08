@@ -183,6 +183,16 @@ Servicios) y filtra por el `job` de la compañía; comprueba que el número del 
 da de alta en `sd-phone/configs/services.lua` (`Companies`); el `job` no tiene que existir en el framework.
 Usado por cuxial_gasstations (detailing a domicilio).
 
+## Bridge.Vehicles · llaves de vehículo (2.26)
+
+Servidor (`server/keys.lua`). Usa las llaves de `cuxial_garages` (item con metadata `plate`). Cada función acepta matrícula o entidad del vehículo; sin `cuxial_garages` arrancado devuelven `false` sin error.
+
+```lua
+Bridge.Vehicles.GiveKeys(src, plate)     -- no duplica si ya la tiene
+Bridge.Vehicles.RemoveKeys(src, vehicle) -- quita todas las llaves de esa matrícula
+Bridge.Vehicles.HasKeys(src, plate)
+```
+
 ## Bridge.Anim · bloquear animaciones del jugador (2.24)
 
 Cliente (`client/anim.lua`). Mientras un recurso tiene al jugador en una escena suya (sentado, ascensor, cinemática),

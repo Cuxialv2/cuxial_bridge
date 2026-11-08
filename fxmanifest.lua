@@ -5,7 +5,7 @@ lua54 'yes'
 name 'cuxial_bridge'
 author 'Cuxial'
 description 'Capa de compatibilidad multi-framework (qbox / qbcore / esx) para todos los scripts Cuxial'
-version '2.24.0'
+version '2.26.0'
 shared_scripts {
     '@ox_lib/init.lua',
 }
@@ -42,6 +42,8 @@ files {
     'server/phone.lua',
     'server/business.lua',
     'server/screens.lua',
+    'server/fuel.lua',
+    'server/keys.lua',
     'client/api.lua',
     'client/adapters/qbox.lua',
     'client/adapters/qbcore.lua',

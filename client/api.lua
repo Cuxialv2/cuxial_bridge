@@ -77,3 +77,21 @@ end
 Bridge.Inventory = Bridge.Inventory or {}
 Bridge.Target = Bridge.Target or {}
 
+---@param options table[]  { name, label, icon, distance?, items?, bones?, canInteract?(entity), onSelect?(entity) }
+function Bridge.Target.addGlobalVehicle(options) end
+
+---@param names string|string[]
+function Bridge.Target.removeGlobalVehicle(names) end
+
+---@param options table[]  mismo formato que addGlobalVehicle
+function Bridge.Target.addGlobalPed(options) end
+
+---@param names string|string[]
+function Bridge.Target.removeGlobalPed(names) end
+
+---@param options table[]  mismo formato que addGlobalVehicle
+function Bridge.Target.addGlobalObject(options) end
+
+---@param names string|string[]
+function Bridge.Target.removeGlobalObject(names) end
+

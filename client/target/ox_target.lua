@@ -13,6 +13,7 @@ local function toOx(options)
             icon = o.icon,
             distance = o.distance or 2.5,
             items = o.items,
+            bones = o.bones,
             canInteract = o.canInteract and function(entity)
                 return o.canInteract(entity)
             end or nil,
@@ -48,6 +49,36 @@ end
 ---@param names string|string[]
 function Target.removeGlobalPlayer(names)
     ox:removeGlobalPlayer(names)
+end
+
+---@param options table[]  mismo formato que addModel; admite bones (string|string[])
+function Target.addGlobalVehicle(options)
+    ox:addGlobalVehicle(toOx(options))
+end
+
+---@param names string|string[]
+function Target.removeGlobalVehicle(names)
+    ox:removeGlobalVehicle(names)
+end
+
+---@param options table[]  mismo formato que addModel; admite bones (string|string[])
+function Target.addGlobalPed(options)
+    ox:addGlobalPed(toOx(options))
+end
+
+---@param names string|string[]
+function Target.removeGlobalPed(names)
+    ox:removeGlobalPed(names)
+end
+
+---@param options table[]  mismo formato que addModel; admite bones (string|string[])
+function Target.addGlobalObject(options)
+    ox:addGlobalObject(toOx(options))
+end
+
+---@param names string|string[]
+function Target.removeGlobalObject(names)
+    ox:removeGlobalObject(names)
 end
 
 ---@param params table

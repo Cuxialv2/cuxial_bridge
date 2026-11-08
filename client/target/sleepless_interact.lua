@@ -23,9 +23,11 @@ local function toInteract(options)
             image = o.image,
             badge = o.badge,
             preview = o.preview,
+            bones = o.bones,
             holdTime = o.holdTime,
             cooldown = o.cooldown,
             hideWhenEmpty = o.hideWhenEmpty,
+            allowWhileLocked = o.allowWhileLocked,
             canInteract = o.canInteract and function(entity)
                 return o.canInteract(entity)
             end or nil,
@@ -92,6 +94,36 @@ end
 ---@param names string|string[]
 function Target.removeGlobalPlayer(names)
     interact:removeGlobalPlayer(names)
+end
+
+---@param options table[]  mismo formato que addModel; admite bones (string|string[])
+function Target.addGlobalVehicle(options)
+    interact:addGlobalVehicle(toInteract(options))
+end
+
+---@param names string|string[]
+function Target.removeGlobalVehicle(names)
+    interact:removeGlobalVehicle(names)
+end
+
+---@param options table[]  mismo formato que addModel; admite bones (string|string[])
+function Target.addGlobalPed(options)
+    interact:addGlobalPed(toInteract(options))
+end
+
+---@param names string|string[]
+function Target.removeGlobalPed(names)
+    interact:removeGlobalPed(names)
+end
+
+---@param options table[]  mismo formato que addModel; admite bones (string|string[])
+function Target.addGlobalObject(options)
+    interact:addGlobalObject(toInteract(options))
+end
+
+---@param names string|string[]
+function Target.removeGlobalObject(names)
+    interact:removeGlobalObject(names)
 end
 
 ---@param params table  { coords, size?, rotation?, options }
