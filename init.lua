@@ -45,11 +45,13 @@ if context == 'server' then
     loadModule('server/screens.lua', true)
     loadModule('server/fuel.lua')
     loadModule('server/keys.lua')
+    loadModule('server/entity.lua')
 else
     loadModule('client/target/' .. Bridge.target .. '.lua')
     loadModule('client/media.lua', true)
     loadModule('client/screens.lua', true)
     loadModule('client/anim.lua', true)
+    loadModule('client/entity.lua')
 end
 
 if GetCurrentResourceName() == Bridge._resource then

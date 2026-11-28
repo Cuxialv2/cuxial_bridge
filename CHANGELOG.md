@@ -1,3 +1,10 @@
+## 2.27.0
+
+### Novedades
+- `Bridge.Entity` en el cliente: `CreateObject`, `CreatePed`, `CreateVehicle`, `AttachProp` y `Delete`. Sin `sv_entityLockdown` crean la entidad en el cliente como siempre; con el lockdown activo (`sv_entityLockdown` o `qbx:bucketLockdownMode` distinto de `inactive`) la crea el servidor y el cliente la recibe ya con control.
+- `Bridge.Entity.Allow`, `AllowIf` y `Grant` en el servidor: qué modelos puede pedir cada recurso, con un máximo de entidades vivas por jugador, distancia máxima al jugador y límite de peticiones. `Grant` autoriza una creación concreta lejos del jugador (misiones, garajes) y con `keep` la entidad no se borra al salir el jugador.
+- Convar `cuxial:entityMode` (`auto`, `server` o `client`) para forzar un modo y probar sin activar el lockdown.
+
 ## 2.26.0
 
 ### Novedades
