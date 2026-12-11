@@ -9,6 +9,7 @@ local MAX_DISTANCE = 30.0
 local RATE_WINDOW = 1000
 local RATE_BURST = 5
 local SPAWN_TIMEOUT = 3000
+local CONTROL_WINDOW = 5000
 
 local KINDS = { object = true, ped = true, vehicle = true }
 local VEHICLE_TYPES = {
@@ -258,6 +259,10 @@ lib.callback.register(NS .. ':bridgeEntity:create', function(source, kind, model
     if not entity or entity == 0 or not waitFor(entity) then return nil end
 
     SetEntityRoutingBucket(entity, GetPlayerRoutingBucket(tostring(src)))
+    SetEntityIgnoreRequestControlFilter(entity, true)
+    SetTimeout(CONTROL_WINDOW, function()
+        if DoesEntityExist(entity) then SetEntityIgnoreRequestControlFilter(entity, false) end
+    end)
     local netId = NetworkGetNetworkIdFromEntity(entity)
     if grant and grant.keep then
         kept[netId] = { entity = entity, src = src }

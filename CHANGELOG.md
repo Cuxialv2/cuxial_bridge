@@ -1,3 +1,18 @@
+## 2.28.0
+
+### Novedades
+- `Bridge.Vehicles.SetProps(id, props)` en el servidor (QBox, QBCore y ESX): guarda las props completas de un vehiculo del jugador por su id, sin necesitar la entidad. Lo usa `cuxial_mechanic` para persistir el tuning de un coche guardado.
+
+### Arreglos
+- ESX: `Bridge.Login`, `Bridge.Logout` y `Bridge.GetCharacters` ya funcionan con es_extended en modo multipersonaje (`Config.Multichar = true`): crean y cargan personajes `charN:license` con `esx:onPlayerJoined`, cierran sesion con `esx:playerLogout` y listan los personajes de la license. Antes eran vacios y `cuxial_multichar` rechazaba la creacion con `login_failed`.
+- ESX: `Bridge.AnnouncePlayerLoaded` lanza `esx:onPlayerSpawn` (cliente y servidor) y `esx:restoreLoadout`, como hace esx_multicharacter.
+- ESX: `Bridge.GetOfflinePlayer` ya no falla en bases de datos sin la columna `metadata`.
+
+## 2.27.1
+
+### Arreglos
+- `Bridge.Entity` con `sv_filterRequestControl 4`: la entidad creada por el servidor abre el filtro de control durante 5 s para que el cliente que la pidió la coja y la pegue al ped (radio, tablet, props en mano). Antes se creaba pero no quedaba pegada.
+
 ## 2.27.0
 
 ### Novedades

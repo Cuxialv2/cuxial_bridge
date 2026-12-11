@@ -28,6 +28,7 @@ local function toInteract(options)
             cooldown = o.cooldown,
             hideWhenEmpty = o.hideWhenEmpty,
             allowWhileLocked = o.allowWhileLocked,
+            losDepth = o.losDepth,
             canInteract = o.canInteract and function(entity)
                 return o.canInteract(entity)
             end or nil,
@@ -94,6 +95,35 @@ end
 ---@param names string|string[]
 function Target.removeGlobalPlayer(names)
     interact:removeGlobalPlayer(names)
+end
+
+---@param options table[]  en ox_target (ojo) si está arrancado; si no, en sleepless_interact
+function Target.addGlobalPlayerOx(options)
+    if GetResourceState('ox_target') ~= 'started' then return Target.addGlobalPlayer(options) end
+    local out = {}
+    for i = 1, #options do
+        local o = options[i]
+        out[i] = {
+            name = o.name,
+            label = o.label,
+            icon = o.icon,
+            distance = o.distance or DEFAULT_DISTANCE,
+            items = o.items,
+            canInteract = o.canInteract and function(entity)
+                return o.canInteract(entity)
+            end or nil,
+            onSelect = function(data)
+                if o.onSelect then o.onSelect(type(data) == 'table' and data.entity or nil) end
+            end,
+        }
+    end
+    exports.ox_target:addGlobalPlayer(out)
+end
+
+---@param names string|string[]
+function Target.removeGlobalPlayerOx(names)
+    if GetResourceState('ox_target') ~= 'started' then return Target.removeGlobalPlayer(names) end
+    exports.ox_target:removeGlobalPlayer(names)
 end
 
 ---@param options table[]  mismo formato que addModel; admite bones (string|string[])

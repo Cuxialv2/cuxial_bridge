@@ -101,6 +101,15 @@ local function uniquePlate(tbl)
     return nil
 end
 
+---@param id integer
+---@param props table  props completas; guarda sin necesitar la entidad
+---@return boolean
+function V.SetProps(id, props)
+    if type(id) ~= 'number' or type(props) ~= 'table' then return false end
+    local n = MySQL.update.await('UPDATE player_vehicles SET mods = ? WHERE id = ?', { json.encode(props), id })
+    return (n or 0) > 0
+end
+
 function V.CreatePlayerVehicle(data)
     if not data or not data.model or not data.citizenid then return nil end
     local props = data.props or {}

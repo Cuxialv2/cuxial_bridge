@@ -62,7 +62,11 @@ function Bridge.OnPlayerLoggedOut(cb)
     RegisterNetEvent('esx:onPlayerLogout', function() cb() end)
 end
 
-function Bridge.AnnouncePlayerLoaded() end
+function Bridge.AnnouncePlayerLoaded()
+    TriggerServerEvent('esx:onPlayerSpawn')
+    TriggerEvent('esx:onPlayerSpawn')
+    TriggerEvent('esx:restoreLoadout')
+end
 
 ---@return boolean
 function Bridge.UsesStartingApartment()

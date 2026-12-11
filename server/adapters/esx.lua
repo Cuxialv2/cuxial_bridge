@@ -80,8 +80,10 @@ function Bridge.GetOfflinePlayer(identifier)
     if not MySQL then
         error('[cuxial_bridge] GetOfflinePlayer (ESX) requiere oxmysql cargado en el recurso')
     end
+    local hasMeta = Bridge._esxColumnExists == nil or Bridge._esxColumnExists('users', 'metadata')
     local rows = MySQL.query.await(
-        'SELECT identifier, accounts, job, job_grade, firstname, lastname, metadata FROM users WHERE identifier = ?',
+        hasMeta and 'SELECT identifier, accounts, job, job_grade, firstname, lastname, metadata FROM users WHERE identifier = ?'
+            or 'SELECT identifier, accounts, job, job_grade, firstname, lastname FROM users WHERE identifier = ?',
         { identifier }
     )
     local row = rows and rows[1]
@@ -460,7 +462,7 @@ function Bridge.GetSourceByCitizenId(citizenid)
     return (type(src) == 'number' and src > 0) and src or nil
 end
 
----@param _ string
+---@param citizenid string
 ---@return boolean
 function Bridge.DeleteCharacter(citizenid)
     if type(citizenid) ~= 'string' or citizenid == '' or not MySQL then return false end
@@ -488,16 +490,164 @@ function Bridge.DeleteCharacter(citizenid)
     return ok and (affected or 0) > 0
 end
 
----@return boolean
-function Bridge.Login(_, _, _)
-    return false
+---@param src number
+---@return string?  hash de la license sin prefijo, como lo guarda ESX en el identifier
+local function licenseHash(src)
+    local id = ESX.GetIdentifier and ESX.GetIdentifier(src)
+    if type(id) == 'string' and id ~= '' then return id end
+    local license = GetPlayerIdentifierByType(src, 'license')
+    return license and (license:gsub('^license:', '')) or nil
 end
 
-function Bridge.Logout(_) end
+---@return boolean
+local function multicharReady()
+    local cfg = ESX.GetConfig and ESX.GetConfig()
+    if type(cfg) == 'table' and cfg.Multichar ~= true then
+        print('^1[cuxial_bridge] es_extended has Config.Multichar disabled: enable it to log characters in from a multicharacter resource^7')
+        return false
+    end
+    if GetResourceState('esx_multicharacter') == 'started' then
+        print('^1[cuxial_bridge] esx_multicharacter is running: stop it, it cannot run together with another multicharacter^7')
+        return false
+    end
+    return true
+end
 
----@return table[]
-function Bridge.GetCharacters(_)
-    return {}
+---@param value any
+---@return integer?, integer?, integer?  dia, mes, año
+local function splitDate(value)
+    if type(value) ~= 'string' then return nil end
+    local a, b, c = value:match('^(%d+)[/%-%.](%d+)[/%-%.](%d+)')
+    if not a then return nil end
+    if #a == 4 then return tonumber(c), tonumber(b), tonumber(a) end
+    return tonumber(a), tonumber(b), tonumber(c)
+end
+
+---@param src number
+---@return boolean  sin xPlayer cargado
+local function waitUnloaded(src)
+    local deadline = GetGameTimer() + 5000
+    while ESX.GetPlayerFromId(src) and GetGameTimer() < deadline do Wait(100) end
+    return ESX.GetPlayerFromId(src) == nil
+end
+
+---@param identifier string
+---@return boolean
+local function characterExists(identifier)
+    local ok, found = pcall(MySQL.scalar.await, 'SELECT 1 FROM users WHERE identifier = ? LIMIT 1', { identifier })
+    return ok and found ~= nil
+end
+
+---@param src number
+---@param citizenid? string  identifier `charN:license`
+---@param newData? { cid: integer, charinfo: table, height?: integer, dateofbirth?: string }
+---@return boolean  la carga termina en `esx:playerLoaded`
+function Bridge.Login(src, citizenid, newData)
+    if not MySQL or not multicharReady() then return false end
+
+    local hash = licenseHash(src)
+    if not hash or not waitUnloaded(src) then return false end
+
+    if citizenid ~= nil then
+        if type(citizenid) ~= 'string' then return false end
+        local cid, owner = citizenid:match('^char(%d+):(.+)$')
+        if not cid or owner ~= hash or not characterExists(citizenid) then return false end
+        TriggerEvent('esx:onPlayerJoined', src, 'char' .. cid)
+        return true
+    end
+
+    if type(newData) ~= 'table' or type(newData.charinfo) ~= 'table' then return false end
+    local cid = math.tointeger(tonumber(newData.cid))
+    if not cid or cid < 1 then return false end
+    if characterExists(('char%d:%s'):format(cid, hash)) then return false end
+
+    local info = newData.charinfo
+    local dob = newData.dateofbirth
+    if type(dob) ~= 'string' then
+        local d, m, y = splitDate(info.birthdate)
+        if not d then return false end
+        dob = ('%02d/%02d/%04d'):format(d, m, y)
+    end
+
+    TriggerEvent('esx:onPlayerJoined', src, 'char' .. cid, {
+        firstname = info.firstname,
+        lastname = info.lastname,
+        dateofbirth = dob,
+        sex = tonumber(info.gender) == 1 and 'f' or 'm',
+        height = math.floor(tonumber(newData.height) or 180),
+    })
+    return true
+end
+
+---@param src number
+function Bridge.Logout(src)
+    if not ESX.GetPlayerFromId(src) then return end
+    TriggerEvent('esx:playerLogout', src)
+end
+
+---@param job string?
+---@param grade any
+---@return table
+local function characterJob(job, grade)
+    local level = math.floor(tonumber(grade) or 0)
+    local jobs = ESX.GetJobs and ESX.GetJobs() or {}
+    local def = job and jobs[job]
+    local gradeDef = def and def.grades and (def.grades[tostring(level)] or def.grades[level])
+    return {
+        name = job,
+        label = def and def.label or job,
+        grade = { level = level, name = gradeDef and (gradeDef.label or gradeDef.name) or tostring(level) },
+    }
+end
+
+---@param src number
+---@return table[]  misma forma que qbox; birthdate siempre `DD-MM-YYYY`
+function Bridge.GetCharacters(src)
+    local hash = licenseHash(src)
+    if not hash or not MySQL then return {} end
+
+    local meta = columnExists('users', 'metadata') and ', metadata' or ''
+    local ok, rows = pcall(MySQL.query.await,
+        ('SELECT identifier, accounts, job, job_grade, position, firstname, lastname, dateofbirth, sex%s FROM users WHERE identifier LIKE ?'):format(meta),
+        { 'char%:' .. hash })
+    if not ok or type(rows) ~= 'table' then return {} end
+
+    local function safeDecode(v)
+        if type(v) == 'table' then return v end
+        if type(v) ~= 'string' or v == '' then return nil end
+        local okDecode, decoded = pcall(json.decode, v)
+        return okDecode and type(decoded) == 'table' and decoded or nil
+    end
+
+    local out = {}
+    for i = 1, #rows do
+        local row = rows[i]
+        local cid, owner = tostring(row.identifier):match('^char(%d+):(.+)$')
+        if cid and owner == hash then
+            cid = tonumber(cid)
+            local d, m, y = splitDate(row.dateofbirth)
+            local accounts = safeDecode(row.accounts) or {}
+            out[#out + 1] = {
+                citizenid = row.identifier,
+                cid = cid,
+                charinfo = {
+                    cid = cid,
+                    firstname = row.firstname or '',
+                    lastname = row.lastname or '',
+                    birthdate = d and ('%02d-%02d-%04d'):format(d, m, y) or '',
+                    gender = tostring(row.sex or ''):lower():sub(1, 1) == 'f' and 1 or 0,
+                    nationality = '',
+                },
+                money = { cash = tonumber(accounts.money) or 0, bank = tonumber(accounts.bank) or 0 },
+                job = characterJob(row.job, row.job_grade),
+                position = safeDecode(row.position),
+                metadata = safeDecode(row.metadata) or {},
+            }
+        end
+    end
+
+    table.sort(out, function(a, b) return a.cid < b.cid end)
+    return out
 end
 
 ---@param src number

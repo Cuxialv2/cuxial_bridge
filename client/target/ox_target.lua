@@ -51,6 +51,16 @@ function Target.removeGlobalPlayer(names)
     ox:removeGlobalPlayer(names)
 end
 
+---@param options table[]  fuerza ox_target aunque el backend activo sea otro
+function Target.addGlobalPlayerOx(options)
+    ox:addGlobalPlayer(toOx(options))
+end
+
+---@param names string|string[]
+function Target.removeGlobalPlayerOx(names)
+    ox:removeGlobalPlayer(names)
+end
+
 ---@param options table[]  mismo formato que addModel; admite bones (string|string[])
 function Target.addGlobalVehicle(options)
     ox:addGlobalVehicle(toOx(options))
