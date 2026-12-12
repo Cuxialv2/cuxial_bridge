@@ -1,3 +1,8 @@
+## 2.29.0
+
+### Novedades
+- `Bridge.IsDown(src)` en el servidor: `true` si el jugador está muerto o en laststand. Lee el statebag `isDead` (cuxial_medical y qbx_medical), `qbx_medical:deathState` (2 laststand, 3 muerto), el metadata `isdead` / `inlaststand` del framework y, por último, la salud del ped. Lo usan los vigilantes de `cuxial_lumberjack` (grúa) y `cuxial_miner`.
+
 ## 2.28.0
 
 ### Novedades

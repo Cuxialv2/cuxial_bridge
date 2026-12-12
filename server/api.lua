@@ -141,3 +141,23 @@ end
 function Bridge.Inventory.OpenVehicleInventory(src, kind, plate)
     return false
 end
+
+---@param src number
+---@return boolean  muerto o en laststand (cuxial_medical, qbx_medical, metadata isdead/inlaststand)
+function Bridge.IsDown(src)
+    src = tonumber(src)
+    if not src or src <= 0 then return false end
+    local player = Player(src)
+    local state = player and player.state
+    if state then
+        if state.isDead then return true end
+        local death = tonumber(state['qbx_medical:deathState'])
+        if death and death > 1 then return true end
+    end
+    for _, key in ipairs({ 'isdead', 'inlaststand' }) do
+        local ok, value = pcall(Bridge.GetMetadata, src, key)
+        if ok and value == true then return true end
+    end
+    local ped = GetPlayerPed(src)
+    return ped ~= nil and ped ~= 0 and DoesEntityExist(ped) and (tonumber(GetEntityHealth(ped)) or 0) <= 0
+end

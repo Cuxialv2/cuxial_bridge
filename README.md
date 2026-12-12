@@ -109,6 +109,17 @@ Bridge.Vehicles.CreatePlayerVehicle({ citizenid = cid, model = 'adder' }) -- mat
 ESX no trae bandas: se definen en `shared/config.lua` → `esx.gangs` (misma forma que qbox/qbcore) y se guardan en el
 metadata del jugador. El catálogo de vehículos en ESX sale de la tabla `vehicles` de esx_vehicleshop si existe.
 
+## Bridge.IsDown · jugador caído (2.29)
+
+Servidor (`server/api.lua`), igual en qbox, qbcore y esx.
+
+```lua
+Bridge.IsDown(src) -- true si está muerto o en laststand
+```
+
+Mira, en orden: el statebag `isDead` (lo ponen `cuxial_medical` y `qbx_medical`), `qbx_medical:deathState` (2 laststand,
+3 muerto), el metadata `isdead` / `inlaststand` (`Bridge.GetMetadata`) y la salud del ped (≤ 0).
+
 ## Bridge.Media · pantalla en vivo de un jugador
 
 Mismo método que el directo de sd-phone: la NUI del jugador captura el render
