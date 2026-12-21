@@ -137,4 +137,19 @@ function I.GetStashData(name, owner)
     return decodeItems(rows[1].data)
 end
 
+---@param src number
+---@return { name: string, slot: integer, metadata: table }? arma sacada desde el inventario
+function I.GetCurrentWeapon(src)
+    local ok, weapon = pcall(function() return inv:GetCurrentWeapon(src) end)
+    return ok and weapon or nil
+end
+
+---@param fn fun(src: number, item: string) se llama cuando el inventario quita una arrojadiza al lanzarla
+function I.OnWeaponThrown(fn)
+    AddEventHandler('ox_inventory:weaponThrown', function(src, item)
+        if GetInvokingResource() ~= 'ox_inventory' then return end
+        fn(tonumber(src), item)
+    end)
+end
+
 Bridge.Inventory = I

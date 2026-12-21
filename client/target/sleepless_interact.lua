@@ -24,6 +24,8 @@ local function toInteract(options)
             badge = o.badge,
             preview = o.preview,
             bones = o.bones,
+            offset = o.offset,
+            offsetAbsolute = o.offsetAbsolute,
             holdTime = o.holdTime,
             cooldown = o.cooldown,
             hideWhenEmpty = o.hideWhenEmpty,

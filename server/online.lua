@@ -51,17 +51,19 @@ local function load(src)
     byCid[p.citizenid] = src
 end
 
-local function rescan()
+---@param slice? integer cede el hilo cada tantos jugadores (nil = de golpe)
+local function rescan(slice)
     local seen = {}
-    for _, id in ipairs(GetPlayers()) do
+    for i, id in ipairs(GetPlayers()) do
         local src = tonumber(id)
         if src then
             seen[src] = true
-            load(src)
+            if slice and i % slice == 0 then Wait(0) end
+            if DoesPlayerExist(id) then load(src) end
         end
     end
     for src in pairs(online) do
-        if not seen[src] then drop(src) end
+        if not seen[src] and not DoesPlayerExist(tostring(src)) then drop(src) end
     end
 end
 
@@ -97,7 +99,7 @@ local function start()
     CreateThread(function()
         while true do
             Wait(300000)
-            rescan()
+            rescan(20)
         end
     end)
 end
@@ -160,4 +162,33 @@ function Bridge.OnlineByGang(gang)
         if e.gang == gang then out[#out + 1] = src end
     end
     return out
+end
+
+---@type table<integer, string>
+local identifiers = {}
+local frameworkIdentifier = Bridge.GetIdentifier
+
+---@param src any
+local function forgetIdentifier(src)
+    local id = tonumber(src)
+    if id then identifiers[id] = nil end
+end
+
+Bridge.OnCharacterLoaded(forgetIdentifier)
+Bridge.OnPlayerLoaded(forgetIdentifier)
+Bridge.OnPlayerUnload(forgetIdentifier)
+AddEventHandler('playerJoining', function() forgetIdentifier(source) end)
+AddEventHandler('playerDropped', function() forgetIdentifier(source) end)
+
+---Citizenid en caché por source; se limpia al entrar, cargar o descargar personaje y al desconectar.
+---@param src integer
+---@return string?
+function Bridge.GetIdentifier(src)
+    local id = tonumber(src)
+    if not id then return frameworkIdentifier(src) end
+    local cached = identifiers[id]
+    if cached then return cached end
+    local cid = frameworkIdentifier(id)
+    if cid then identifiers[id] = cid end
+    return cid
 end

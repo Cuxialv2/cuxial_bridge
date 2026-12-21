@@ -118,4 +118,11 @@ function I.GetItems()
     return (ok and type(items) == 'table') and items or {}
 end
 
+---@return nil qb-inventory no expone el arma sacada
+function I.GetCurrentWeapon()
+    return nil
+end
+
+I.OnWeaponThrown = warnUnsupported('OnWeaponThrown')
+
 Bridge.Inventory = I

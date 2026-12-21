@@ -283,7 +283,8 @@ function Bridge.SetCharName(src, firstname, lastname)
 end
 
 function Bridge.GetMetadata(src, key)
-    return core:GetMetadata(src, key)
+    local value = core:GetMetadata(src, key)
+    return value
 end
 
 function Bridge.SetMetadata(src, key, value)

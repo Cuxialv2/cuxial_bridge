@@ -1,3 +1,17 @@
+## 2.31.0
+
+### Rendimiento
+- `Bridge.GetIdentifier(src)` en el servidor guarda el citizenid por jugador y deja de pedir el jugador completo al framework en cada llamada. La caché se borra al entrar, al cargar o descargar personaje y al desconectar.
+
+## 2.30.0
+
+### Novedades
+- `Bridge.Inventory.GetCurrentWeapon(src)` en el servidor: el arma que el jugador sacó desde el inventario (`name`, `slot`, `metadata` con la munición). Con qb-inventory devuelve `nil`.
+- `Bridge.Inventory.OnWeaponThrown(fn)` en el servidor: avisa cuando ox_inventory quita una arrojadiza al lanzarla (`fn(src, item)`). Requiere el evento `ox_inventory:weaponThrown` de la capa cuxial de ox_inventory.
+
+### Arreglos
+- `Bridge.Target` con `sleepless_interact`: las opciones de `addLocalEntity`/`addEntity`/`addModel` pasan `offset` y `offsetAbsolute`. Antes se descartaban y el punto quedaba en el origen del prop (bajo tierra en props hundidos, como los árboles de `cuxial_lumberjack`). Con ox_target no cambia nada.
+
 ## 2.29.0
 
 ### Novedades
